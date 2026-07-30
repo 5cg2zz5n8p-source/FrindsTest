@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>🤝 Проверка настоящего друга</title>
+
+<style>
+
+*{
+box-sizing:border-box;
+margin:0;
+padding:0;
+font-family:"Segoe UI",Arial,sans-serif;
+}
+
+body{
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:
+linear-gradient(135deg,#667eea,#764ba2);
+overflow:hidden;
+}
+
+
+.bg{
+position:fixed;
+width:250px;
+height:250px;
+border-radius:50%;
+filter:blur(40px);
+opacity:.6;
+}
+
+.one{
+background:#ff758c;
+top:-80px;
+left:-80px;
+}
+
+.two{
+background:#43e97b;
+bottom:-80px;
+right:-80px;
+}
+
+
+.card{
+
+width:90%;
+max-width:520px;
+
+padding:35px;
+
+background:
+rgba(255,255,255,.15);
+
+backdrop-filter:blur(20px);
+
+border-radius:30px;
+
+color:white;
+
+text-align:center;
+
+box-shadow:
+0 20px 50px rgba(0,0,0,.3);
+
+animation:show .7s ease;
+
+}
+
+
+@keyframes show{
+
+from{
+transform:translateY(50px);
+opacity:0;
+}
+
+to{
+transform:translateY(0);
+opacity:1;
+}
+
+}
+
+
+
+h1{
+
+font-size:32px;
+margin-bottom:15px;
+
+}
+
+
+p{
+
+font-size:18px;
+opacity:.9;
+margin-bottom:20px;
+
+}
+
+
+
+input{
+
+width:100%;
+
+padding:15px;
+
+border:none;
+
+border-radius:15px;
+
+font-size:18px;
+
+outline:none;
+
+margin-bottom:15px;
+
+}
+
+
+
+button{
+
+border:none;
+
+padding:15px 30px;
+
+border-radius:50px;
+
+font-size:18px;
+
+font-weight:bold;
+
+cursor:pointer;
+
+transition:.3s;
+
+}
+
+
+button:hover{
+
+transform:scale(1.08);
+
+}
+
+
+
+.start{
+
+background:#fff;
+
+color:#764ba2;
+
+}
+
+
+
+.yes{
+
+background:#00e676;
+
+color:white;
+
+}
+
+
+
+.no{
+
+background:#ff5252;
+
+color:white;
+
+}
+
+
+
+#quiz,
+#result{
+
+display:none;
+
+}
+
+
+
+.progress-box{
+
+height:12px;
+
+background:rgba(255,255,255,.3);
+
+border-radius:20px;
+
+overflow:hidden;
+
+margin:20px 0;
+
+}
+
+
+
+.progress{
+
+height:100%;
+
+width:0%;
+
+background:white;
+
+transition:.4s;
+
+}
+
+
+
+.question{
+
+font-size:24px;
+
+min-height:80px;
+
+display:flex;
+
+align-items:center;
+
+justify-content:center;
+
+}
+
+
+
+.buttons{
+
+display:flex;
+
+justify-content:center;
+
+gap:15px;
+
+}
+
+
+
+.score{
+
+font-size:55px;
+
+font-weight:900;
+
+margin:20px;
+
+}
+
+
+
+.certificate{
+
+background:white;
+
+color:#333;
+
+padding:25px;
+
+border-radius:20px;
+
+margin-top:20px;
+
+}
+
+
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="bg one"></div>
+<div class="bg two"></div>
+
+
+<div class="card">
+
+
+<div id="start">
+
+<h1>🤝 Friend Test</h1>
+
+<p>
+Узнай, насколько ты настоящий друг 😎
+</p>
+
+
+<input id="name" placeholder="Введите имя друга">
+
+
+<br>
+
+<button class="start" onclick="startTest()">
+🚀 Начать проверку
+</button>
+
+
+</div>
+
+
+<div id="quiz">
+
+
+<h1>🔥 Вопрос</h1>
+
+
+<div class="progress-box">
+
+<div class="progress" id="progress"></div>
+
+</div>
+
+
+<div class="question" id="question"></div>
+
+
+<div class="buttons">
+
+<button class="yes" onclick="answer(true)">
+Да ✅
+</button>
+
+
+<button class="no" onclick="answer(false)">
+Нет ❌
+</button>
+
+</div>
+<script>
+
+let friendName = "";
+
+const questions = [
+
+["Поможешь мне, если будут проблемы? 🤝", true],
+
+["Сохранишь мой секрет? 🤫", true],
+
+["Будешь смеяться надо мной за спиной? 😅", false],
+
+["Пойдёшь гулять, даже если тебе лень? 😎", true],
+
+["Поддержишь меня в плохой день? ❤️", true],
+
+["Забудешь про меня через месяц? 😂", false],
+
+["Одолжишь мне немного денег, если нужно? 💸", true],
+
+["Расскажешь мои секреты другим? 👀", false],
+
+["Напишешь первым после долгого молчания? 📱", true],
+
+["Будешь дружить со мной много лет? 🔥", true],
+
+["Удалишь меня из друзей просто так? 💀", false],
+
+["Будешь радоваться моим успехам? 🏆", true],
+
+["Заступишься за меня? 🛡️", true],
+
+["Позовёшь меня на тусовку? 🎉", true],
+
+["Считаешь меня реально хорошим другом? 😎", true]
+
+];
+
+
+let current = 0;
+
+let score = 0;
+
+
+
+function startTest(){
+
+friendName =
+document.getElementById("name").value;
+
+
+if(friendName.trim()==""){
+
+friendName="Таинственный друг";
+
+}
+
+
+document.getElementById("start").style.display="none";
+
+document.getElementById("quiz").style.display="block";
+
+
+showQuestion();
+
+}
+
+
+
+
+function showQuestion(){
+
+
+document.getElementById("question").innerHTML =
+questions[current][0];
+
+
+document.getElementById("progress").style.width =
+(current / questions.length * 100)+"%";
+
+
+}
+
+
+
+
+function answer(value){
+
+
+if(value === questions[current][1]){
+
+score++;
+
+}
+
+
+current++;
+
+
+
+if(current < questions.length){
+
+showQuestion();
+
+}
+
+else{
+
+showResult();
+
+}
+
+
+
+}
+
+
+
+</script>
+<div id="result">
+
+<h1>🎉 Проверка завершена!</h1>
+
+
+<div class="score" id="percent"></div>
+
+
+<h2 id="title"></h2>
+
+
+<div class="certificate">
+
+<h2>🏆 Сертификат дружбы</h2>
+
+<br>
+
+<p>
+Настоящим подтверждается, что
+</p>
+
+<h2 id="certName"></h2>
+
+<p>
+прошёл проверку на настоящего друга 🤝
+</p>
+
+<h3 id="certScore"></h3>
+
+</div>
+
+
+<br>
+
+
+<button class="start" onclick="shareResult()">
+📤 Поделиться
+</button>
+
+
+<button class="no" onclick="location.reload()">
+🔄 Заново
+</button>
+
+
+</div>
+
+
+
+<script>
+
+
+function showResult(){
+
+
+document.getElementById("quiz").style.display="none";
+
+document.getElementById("result").style.display="block";
+
+
+
+let percent =
+Math.round((score/questions.length)*100);
+
+
+
+document.getElementById("percent").innerHTML =
+percent+"%";
+
+
+
+let title="";
+
+
+
+if(percent>=90){
+
+title="👑 Легендарный друг";
+
+}
+
+else if(percent>=70){
+
+title="🔥 Настоящий друг";
+
+}
+
+else if(percent>=50){
+
+title="😎 Хороший друг";
+
+}
+
+else if(percent>=30){
+
+title="🙂 Друг на проверке";
+
+}
+
+else{
+
+title="😂 Над дружбой ещё работать";
+
+}
+
+
+
+document.getElementById("title").innerHTML=title;
+
+
+
+document.getElementById("certName").innerHTML =
+friendName;
+
+
+
+document.getElementById("certScore").innerHTML =
+Результат: ${score} из ${questions.length} баллов;
+
+
+
+createConfetti();
+
+
+
+}
+
+
+
+function shareResult(){
+
+
+let text =
+`🤝 Я прошёл проверку дружбы!
+
+Имя: ${friendName}
+
+Результат:
+${score}/${questions.length} баллов
+
+Настоящий друг 😎`;
+
+
+
+if(navigator.share){
+
+navigator.share({
+
+title:"Friend Test",
+
+text:text
+
+});
+
+}
+
+else{
+
+navigator.clipboard.writeText(text);
+
+alert("Результат скопирован! 📋");
+
+}
+
+
+
+}
+
+
+
+
+function createConfetti(){
+
+
+let emojis=["🎉","✨","❤️","🏆","🤝"];
+
+
+for(let i=0;i<70;i++){
+
+
+let e=document.createElement("div");
+
+
+e.innerHTML =
+emojis[Math.floor(Math.random()*emojis.length)];
+
+
+e.style.position="fixed";
+
+e.style.left=Math.random()*100+"%";
+
+e.style.top="-20px";
+
+e.style.fontSize="25px";
+
+
+e.style.animation =
+"fall 4s linear";
+
+
+document.body.appendChild(e);
+
+
+
+setTimeout(()=>{
+
+e.remove();
+
+},4000);
+
+
+
+}
+
+
+}
+
+
+
+</script>
+<style>
+
+@keyframes fall{
+
+0%{
+transform:translateY(0) rotate(0deg);
+opacity:1;
+}
+
+100%{
+
+transform:
+translateY(110vh)
+rotate(720deg);
+
+opacity:0;
+
+}
+
+}
+
+
+#result{
+
+animation:result .8s ease;
+
+}
+
+
+
+@keyframes result{
+
+from{
+
+transform:scale(.7);
+
+opacity:0;
+
+}
+
+to{
+
+transform:scale(1);
+
+opacity:1;
+
+}
+
+}
+
+
+
+</style>
+
+
+</div>
+
+
+</body>
+
+</html>
+
+</div>
